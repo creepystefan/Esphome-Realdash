@@ -1,7 +1,7 @@
 # ESPHome - Realdash CAN 
 - working with Framework IDF and Arduino
 - incomming Data is "FLOAT",    not "UINT8 UINT16, UINT32"
-- was send with FRAME 44 Format
+- was send with FRAME 66 Format
 - YAML Example is for WIFI Connection to REALDASH (TCP)
 - Cable Connection with uart: also possible
 
@@ -46,16 +46,16 @@ realdash:
   uart_id: tcp_serial
   sensors:
     - canid: 500        # same HEX 0x000001f4
-      id: sens1         # Sensor ID
+      id1: sens1         # Sensor ID
       id2: sens2        # Sensor ID
     - canid: 0xa1234567 # same DEC 2703443303
       id: sens2         # Sensor ID, if not use id2 = id2 frame = 00 00 00 00
   numbers::
     - canid: 1          # same HEX 0x00000001
-      id: eingabe1      # Number ID
+      id1: eingabe1      # Number ID
       id2: eingabe2     # Number ID
     - canid: 0x00000002 # same DEC 2
-      id: sens2         # Numberr ID, if not use id2 = id2 frame = 00 00 00 00
+      id1: sens2         # Numberr ID, if not use id2 = id2 frame = 00 00 00 00
   
   
 
