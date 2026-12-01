@@ -15,14 +15,14 @@ void Realdash::setup() {
 
 #ifdef USE_NUMBER
 
-  void Realdash::register_number(uint32_t canid, esphome::number::Number *number, esphome::number::Number *number2) {
-  
-  sensors_t s;
-  s.canid = canid;
-  s.number = number;
-  s.number2 = number2;
-  s.type = TYPE_NUMBER;
-    this->sensors_.push_back(s);
+  void Realdash::register_number(uint32_t canid, uint8_t len, uint8_t size, std::vector<esphome::number::Number *> numbers) {
+    sensors_t s;
+    s.size = size;
+    s.canid = canid;
+    s.len = len;
+    s.numbers = numbers;
+    s.type = TYPE_NUMBER;
+      this->sensors_.push_back(s);
 
   }
 
@@ -30,14 +30,14 @@ void Realdash::setup() {
 
 #ifdef USE_SENSOR
 
-  void Realdash::register_sensor(uint32_t canid, esphome::sensor::Sensor *sensor, esphome::sensor::Sensor *sensor2) {
-  
-  sensors_t s;
-  s.canid = canid;
-  s.sensor = sensor;
-  s.sensor2 = sensor2;
-  s.type = TYPE_SENSOR;
-    this->sensors_.push_back(s);
+  void Realdash::register_sensor(uint32_t canid, uint8_t len, uint8_t size, std::vector<esphome::sensor::Sensor *> sensors) {
+    sensors_t s;
+    s.size = size;
+    s.canid = canid;
+    s.len = len;
+    s.sensors = sensors;
+    s.type = TYPE_SENSOR;
+      this->sensors_.push_back(s);
 
   }
 
@@ -78,32 +78,44 @@ void Realdash::loop() {
     
     switch (s.type) {
 #ifdef USE_SENSOR
-      case TYPE_SENSOR:
-        if (!s.sensor->has_state()) {
+      case TYPE_SENSOR: {
+        if (s.sensors.empty() || s.sensors[0] == nullptr || !s.sensors[0]->has_state()) {
         continue;
         }
-       if (s.sensor2 == nullptr) {
-        //uint32_t zero = 0x00;       
-        send44(s.canid, *(uint32_t*) &s.sensor->state, zero);
-       } else {
-        send44(s.canid, *(uint32_t*) &s.sensor->state, *(uint32_t*) &s.sensor2->state);
-       } 
-                 
+         
+         uint8_t buffer[64] = {0}; // Platz für 2x 4 Bytes
+        
+        for (size_t i = 0; i < s.sensors.size(); i++) {
+          if (s.sensors[i] != nullptr && s.sensors[i]->has_state()) {
+            memcpy(&buffer[i * 4], &s.sensors[i]->state, sizeof(uint32_t));
+          }
+        }
+          
+        uint8_t send_size = (s.size == 4) ? 8 : s.size;
+        send66(s.canid, s.len, buffer, send_size);
         break;
+      }
+      
 #endif
 
 #ifdef USE_NUMBER
-      case TYPE_NUMBER:
-        if (!s.number->has_state()) {
-        continue;
+      case TYPE_NUMBER: {
+        if (s.numbers.empty() || s.numbers[0] == nullptr || !s.numbers[0]->has_state()) {
+          continue;
         }
-        if (s.number2 == nullptr) {
-        send44(s.canid, *(uint32_t*) &s.number->state);
-        } else {
-        send44(s.canid, *(uint32_t*) &s.number->state, *(uint32_t*) &s.number2->state);
-        } 
-          
+
+        uint8_t buffer[64] = {0};
+
+        for (size_t i = 0; i < s.numbers.size(); i++) {
+          if (s.numbers[i] != nullptr && s.numbers[i]->has_state()) {
+            memcpy(&buffer[i * 4], &s.numbers[i]->state, sizeof(uint32_t));
+          }
+        }
+
+        uint8_t send_size = (s.size == 4) ? 8 : s.size;
+        send66(s.canid, s.len, buffer, send_size);
         break;
+      }
 #endif
 
 #ifdef USE_BINARY_SENSOR
@@ -148,31 +160,28 @@ void Realdash::loop() {
   }
 } 
 
+
 void Realdash::send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len) {
-  
+  uint8_t frame66header[3] = {0x66, 0x33, 0x22};
   uint8_t data[MAX_FRAME_SIZE];
   size_t pos = 0;
   
-  data[pos++] = 0x66;
-  data[pos++] = 0x33;
-  data[pos++] = 0x22;
-  data[pos++] = size_identifier;
-  data[pos++] = canid_ >> 0;
-  data[pos++] = canid_ >> 8;
-  data[pos++] = canid_ >> 16;
-  data[pos++] = canid_ >> 24;
+  memcpy(&data[pos], frame66header, 3);                    // 66 Frame Header 3 Bytes
+  pos += 3;
+  memcpy(&data[pos], &size_identifier, sizeof(uint8_t));  // SIZE Identifier 1 Byte
+  pos += 1;
+  memcpy(&data[pos], &canid_, sizeof(uint32_t));          // CAN ID 4 Bytes
+  pos += 4;
+  
   for (int i = 0; i < payload_len; i++) {
       data[pos++] = payload[i];
     }
+  
        // calculate CRC32-Summe
   uint32_t crc_result = esp_rom_crc32_le(0, data, pos);
-  data[pos++] = crc_result >> 0;
-  data[pos++] = crc_result >> 8;
-  data[pos++] = crc_result >> 16;
-  data[pos++] = crc_result >> 24;
-
-
-
+  memcpy(&data[pos], &crc_result, sizeof(uint32_t));      // CRC Check 4 Bytes
+  pos +=4;
+  
      std::string res1;
      char buf1[5];
      for (size_t i = 0; i < pos; i++) {
@@ -180,7 +189,7 @@ void Realdash::send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *p
      res1 += buf1;
      res1 += ":";
      }
-    // ESP_LOGD(TAG, ">>> %s", res1.c_str());
+     ESP_LOGD(TAG, ">>> %s", res1.c_str());
   
   this->write_array(data, pos);
   this->flush();
@@ -188,30 +197,52 @@ void Realdash::send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *p
 }
 
 void Realdash::send44(uint32_t canid_, uint32_t data1, uint32_t data2) {   
-  
+  uint8_t frame44header[4] = {0x44, 0x33, 0x22, 0x11};
   uint8_t data[MAX_FRAME_SIZE];
   size_t pos = 0;
       // 4 byte Frame 44 Header
-  data[pos++] = 0x44;
-  data[pos++] = 0x33;
-  data[pos++] = 0x22;
-  data[pos++] = 0x11;
-     //4 byte CAN ID Address
-  data[pos++] = canid_ >> 0;
-  data[pos++] = canid_ >> 8;
-  data[pos++] = canid_ >> 16;
-  data[pos++] = canid_ >> 24;
-    // 4 Bytes Data1
-  data[pos++] = data1 >> 24;
-  data[pos++] = data1 >> 16;
-  data[pos++] = data1 >> 8;
-  data[pos++] = data1 >> 0;
-  // 4 Bytes Data2
-  data[pos++] = data2 >> 24;
-  data[pos++] = data2 >> 16;
-  data[pos++] = data2 >> 8;
-  data[pos++] = data2 >> 0;
+  memcpy(&data[pos], frame44header, 4); // 44 Frame Header 4 Bytes
+  pos += 4;
   
+  //data[pos++] = 0x44;
+  //data[pos++] = 0x33;
+  //data[pos++] = 0x22;
+  //data[pos++] = 0x11;
+     //4 byte CAN ID Address
+  memcpy(&data[pos], &canid_, sizeof(uint32_t));  // CAN ID 4 Bytes
+  pos += 4;
+  memcpy(&data[pos], &data1, sizeof(uint32_t));  // CAN ID 4 Bytes
+  pos += 4;
+  memcpy(&data[pos], &data2, sizeof(uint32_t));  // CAN ID 4 Bytes
+  
+  //data[pos++] = canid_ >> 0;
+  //data[pos++] = canid_ >> 8;
+  //data[pos++] = canid_ >> 16;
+  //data[pos++] = canid_ >> 24;
+    // 4 Bytes Data1
+  //memcpy(&data[pos], &data1, sizeof(uint32_t));  // CAN ID 4 Bytes
+  //pos += 4;
+  //data[pos++] = data1 >> 24;
+  //data[pos++] = data1 >> 16;
+  //data[pos++] = data1 >> 8;
+  //data[pos++] = data1 >> 0;
+  // 4 Bytes Data2
+  //memcpy(&data[pos], &data2, sizeof(uint32_t));  // CAN ID 4 Bytes
+  //pos += 4;
+  //data[pos++] = data2 >> 24;
+  //data[pos++] = data2 >> 16;
+  //data[pos++] = data2 >> 8;
+  //data[pos++] = data2 >> 0;
+  
+  std::string res1;
+     char buf1[5];
+     for (size_t i = 0; i < pos; i++) {
+     sprintf(buf1, "%02X", data[i]);
+     res1 += buf1;
+     res1 += ":";
+     }
+    // ESP_LOGD(TAG, ">>> %s", res1.c_str());
+
   this->write_array(data, pos);
   this->flush();
   
