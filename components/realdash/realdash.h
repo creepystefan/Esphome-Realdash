@@ -1,7 +1,5 @@
 #pragma once
-
 #include <vector>
-
 #include "esphome/core/component.h"
 #include "esphome/components/uart/uart.h"
 #include "esphome/core/defines.h"
@@ -26,7 +24,6 @@
 #include "esphome/components/logger/logger.h"
 #endif
 
-
 namespace esphome::realdash {
  
  class RealdashDevice;
@@ -37,7 +34,8 @@ class Realdash : public uart::UARTDevice, public Component {
  Realdash() = default;
 
 #ifdef USE_SENSOR
-  void register_sensor(uint32_t canid, esphome::sensor::Sensor *sensor, esphome::sensor::Sensor *sensor2 = nullptr);
+  std::vector<esphome::sensor::Sensor *> sensors;
+  void register_sensor(uint32_t canid, uint8_t len, uint8_t size, std::vector<esphome::sensor::Sensor *> sensors);
 #endif
 
 #ifdef USE_BINARY_SENSOR
@@ -49,7 +47,9 @@ class Realdash : public uart::UARTDevice, public Component {
 #endif
 
 #ifdef USE_NUMBER
-  void register_number(uint32_t canid, esphome::number::Number *number, esphome::number::Number *number2 = nullptr); 
+  std::vector<esphome::number::Number *> numbers;
+  void register_number(uint32_t canid, uint8_t len, uint8_t size, std::vector<esphome::number::Number *> numbers);
+  //void register_number(uint32_t canid, esphome::number::Number *number, esphome::number::Number *number2 = nullptr); 
 #endif
 
 
@@ -59,24 +59,26 @@ void setup() override;
 void loop() override;
 void dump_config() override;
 void send44(uint32_t canid_, uint32_t data1, uint32_t data2 );
+//void send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len);
 void send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len);
 void send_text(uint32_t canid_);
 void send_data(const uint8_t *data, uint8_t len);
 void can_speed(uint8_t can_speed);
 void can_mode(uint8_t can_mode);
 
- private:
+private:
+
   uint32_t canid_;
 
   using sensor_type_t = enum { TYPE_SENSOR, TYPE_BINARY_SENSOR, TYPE_TEXT_SENSOR, TYPE_NUMBER };
   using sensors_t = struct {
-    
+    uint8_t size;
     uint32_t canid;
+    uint8_t len;
     sensor_type_t type;
     
   #ifdef USE_SENSOR
-      esphome::sensor::Sensor *sensor;
-      esphome::sensor::Sensor *sensor2;
+    std::vector<esphome::sensor::Sensor *> sensors;
   #endif
 
   #ifdef USE_BINARY_SENSOR
@@ -88,21 +90,19 @@ void can_mode(uint8_t can_mode);
   #endif
 
   #ifdef USE_NUMBER
-      esphome::number::Number *number;
-      esphome::number::Number *number2;
+    std::vector<esphome::number::Number *> numbers;
   #endif
     
 };
 
   std::vector<sensors_t> sensors_;
-  //std::vector<numbers_t> numbers_;
-  
+
 
   protected:
    std::vector<RealdashDevice *> devices_;
    uint32_t zero = 0x00;
-   uint32_t state_on = 0xff000000;
    
+     
   
 
 };
@@ -111,8 +111,8 @@ class RealdashDevice {
  public:
   void set_parent(Realdash *parent) { parent_ = parent; }
   
-  void send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len) {
-    this->parent_->send66(canid_, size_identifier, payload, payload_len); }
+  //void send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len) {
+  //  this->parent_->send66(canid_, size_identifier, payload, payload_len); }
 
   void send44(uint32_t canid_, uint32_t data1 = 0, uint32_t data2 = 0) {
     this->parent_->send44(canid_, data1, data2); }
@@ -132,5 +132,3 @@ class RealdashDevice {
 };
 
 }  // namespace esphome::realdash
-
-
