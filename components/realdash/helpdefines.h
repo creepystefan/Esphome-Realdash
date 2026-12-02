@@ -68,18 +68,6 @@ inline void log_frame(const char *tag, const uint8_t *data, size_t len) {
   ESP_LOGD(tag, ">>> %s", format_hex_pretty_to(buf, sizeof(buf), data, len, ':'));
 }
 
-/*
-inline void log_frame(const char *tag, const uint8_t *data, size_t len) {
 
-     std::string res1;
-     char buf1[5];
-     for (size_t i = 0; i < len; i++) {
-     sprintf(buf1, "%02X", data[i]);
-     res1 += buf1;
-     res1 += ":";
-     }
-     ESP_LOGD(tag, ">>> %s", res1.c_str());
-}
-*/
 } // esphome::realdash
 
