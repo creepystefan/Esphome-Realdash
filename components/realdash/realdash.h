@@ -1,28 +1,5 @@
 #pragma once
-#include <vector>
-#include "esphome/core/component.h"
-#include "esphome/components/uart/uart.h"
-#include "esphome/core/defines.h"
-
-#ifdef USE_SENSOR
-#include "esphome/components/sensor/sensor.h"
-#endif
-
-#ifdef USE_BINARY_SENSOR
-#include "esphome/components/binary_sensor/binary_sensor.h"
-#endif
-
-#ifdef USE_TEXT_SENSOR
-#include "esphome/components/text_sensor/text_sensor.h"
-#endif
-
-#ifdef USE_NUMBER
-#include "esphome/components/number/number.h"
-#endif
-
-#ifdef USE_LOGGER
-#include "esphome/components/logger/logger.h"
-#endif
+#include "helpdefines.h"
 
 namespace esphome::realdash {
  
@@ -49,7 +26,6 @@ class Realdash : public uart::UARTDevice, public Component {
 #ifdef USE_NUMBER
   std::vector<esphome::number::Number *> numbers;
   void register_number(uint32_t canid, uint8_t len, uint8_t size, std::vector<esphome::number::Number *> numbers);
-  //void register_number(uint32_t canid, esphome::number::Number *number, esphome::number::Number *number2 = nullptr); 
 #endif
 
 
