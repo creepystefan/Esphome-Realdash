@@ -162,44 +162,31 @@ void Realdash::loop() {
 
 
 void Realdash::send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len) {
-  uint8_t frame66header[3] = {0x66, 0x33, 0x22};
   uint8_t data[MAX_FRAME_SIZE];
   size_t pos = 0;
-  
-  memcpy(&data[pos], frame66header, 3);                    // 66 Frame Header 3 Bytes
-  pos += 3;
-  memcpy(&data[pos], &size_identifier, sizeof(uint8_t));  // SIZE Identifier 1 Byte
-  pos += 1;
-  memcpy(&data[pos], &canid_, sizeof(uint32_t));          // CAN ID 4 Bytes
-  pos += 4;
-  
-  for (int i = 0; i < payload_len; i++) {
-      data[pos++] = payload[i];
-    }
-  
-       // calculate CRC32-Summe
-  uint32_t crc_result = esp_rom_crc32_le(0, data, pos);
-  memcpy(&data[pos], &crc_result, sizeof(uint32_t));      // CRC Check 4 Bytes
-  pos +=4;
-  
+  append_bytes(data, pos, frame66header);    
+  append_bytes(data, pos, size_identifier); 
+  append_bytes(data, pos, canid_); 
+  append_bytes(data, pos, payload, payload_len);  
+  append_byte_crc(data, pos);
+  log_frame(TAG, data, pos);
+
   this->write_array(data, pos);
   this->flush();
- }
+  
+}
 
 void Realdash::send44(uint32_t canid_, uint32_t data1, uint32_t data2) {   
-  uint8_t frame44header[4] = {0x44, 0x33, 0x22, 0x11};
+  //uint8_t frame44header[4] = {0x44, 0x33, 0x22, 0x11};
   uint8_t data[MAX_FRAME_SIZE];
   size_t pos = 0;
-      // 4 byte Frame 44 Header
-  memcpy(&data[pos], frame44header, 4); // 44 Frame Header 4 Bytes
-  pos += 4;
-  
-  memcpy(&data[pos], &canid_, sizeof(uint32_t));  // CAN ID 4 Bytes
-  pos += 4;
-  memcpy(&data[pos], &data1, sizeof(uint32_t));  // CAN ID 4 Bytes
-  pos += 4;
-  memcpy(&data[pos], &data2, sizeof(uint32_t));  // CAN ID 4 Bytes
-  
+  append_bytes(data, pos, frame44header);    
+  append_bytes(data, pos, canid_);
+  append_bytes(data, pos, data1);
+  append_bytes(data, pos, data2);
+    
+  log_frame(TAG, data, pos);
+
   this->write_array(data, pos);
   this->flush();
   
@@ -210,58 +197,34 @@ void Realdash::send_text(uint32_t canid_) {
   
   uint8_t data[MAX_FRAME_SIZE];
   size_t pos = 0;
-  data[pos++] = 0x55;
-  data[pos++] = 0x33;
-  data[pos++] = 0x22;
-  data[pos++] = 0x11;
-  data[pos++] = canid_ >> 0;
-  data[pos++] = canid_ >> 8;
-  data[pos++] = canid_ >> 16;
-  data[pos++] = canid_ >> 24;
-
+  append_bytes(data, pos, frame_text_header);
+  append_bytes(data, pos, canid_);
+  log_frame(TAG, data, pos);
   this->write_array(data, pos);
   this->write_str("Hello this is a test");
   this->flush();
 }
 
 void Realdash::can_speed(uint8_t can_speed){
-
 //1 byte  - CAN speed: 0x01 = 20000, 0x02 = 50000, 0x03 = 100000, 0x04 = 125000, 0x06 = 500000, 0x07 = 800000, 0x08 = 1000000
-
   uint8_t data[MAX_FRAME_SIZE];
   size_t pos = 0;
-
-  data[pos++] = 0x67;
-  data[pos++] = 0x33;
-  data[pos++] = 0x22;
-  data[pos++] = 0x02;
-  data[pos++] = 0x15;
-  data[pos++] = can_speed;
-  uint32_t crc_result = esp_rom_crc32_le(0, data, 6);
-  data[pos++] = crc_result >> 0;
-  data[pos++] = crc_result >> 8;
-  data[pos++] = crc_result >> 16;
-  data[pos++] = crc_result >> 24;
+  append_bytes(data, pos, can_speed_header);
+  append_bytes(data, pos, can_speed);
+  append_byte_crc(data, pos); 
   this->write_array(data, pos);
   this->flush();
   }
 
 void Realdash::can_mode(uint8_t can_mode){
-
+  // 1 byte  - CAN mode: 0x11 = normal, 0x12 = loopback, 0x13 = silent, 0x14 = loopback silent
   uint8_t data[MAX_FRAME_SIZE];
   size_t pos = 0;
-// 1 byte  - CAN mode: 0x11 = normal, 0x12 = loopback, 0x13 = silent, 0x14 = loopback silent
-  data[pos++] = 0x67;
-  data[pos++] = 0x33;
-  data[pos++] = 0x22;
-  data[pos++] = 0x01;
-  data[pos++] = can_mode;
-   uint32_t crc_result = esp_rom_crc32_le(0, data, 5);
-  data[pos++] = crc_result >> 0;
-  data[pos++] = crc_result >> 8;
-  data[pos++] = crc_result >> 16;
-  data[pos++] = crc_result >> 24;
+  append_bytes(data, pos, can_mode_header);
+  append_bytes(data, pos, can_mode);
+  append_byte_crc(data, pos); 
   this->write_array(data, pos);
+  this->flush();
   }
 
 void send_data(const uint8_t *data, uint8_t len){
