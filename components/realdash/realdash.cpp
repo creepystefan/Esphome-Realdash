@@ -182,19 +182,9 @@ void Realdash::send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *p
   memcpy(&data[pos], &crc_result, sizeof(uint32_t));      // CRC Check 4 Bytes
   pos +=4;
   
-     std::string res1;
-     char buf1[5];
-     for (size_t i = 0; i < pos; i++) {
-     sprintf(buf1, "%02X", data[i]);
-     res1 += buf1;
-     res1 += ":";
-     }
-     ESP_LOGD(TAG, ">>> %s", res1.c_str());
-  
   this->write_array(data, pos);
   this->flush();
-  
-}
+ }
 
 void Realdash::send44(uint32_t canid_, uint32_t data1, uint32_t data2) {   
   uint8_t frame44header[4] = {0x44, 0x33, 0x22, 0x11};
@@ -204,45 +194,12 @@ void Realdash::send44(uint32_t canid_, uint32_t data1, uint32_t data2) {
   memcpy(&data[pos], frame44header, 4); // 44 Frame Header 4 Bytes
   pos += 4;
   
-  //data[pos++] = 0x44;
-  //data[pos++] = 0x33;
-  //data[pos++] = 0x22;
-  //data[pos++] = 0x11;
-     //4 byte CAN ID Address
   memcpy(&data[pos], &canid_, sizeof(uint32_t));  // CAN ID 4 Bytes
   pos += 4;
   memcpy(&data[pos], &data1, sizeof(uint32_t));  // CAN ID 4 Bytes
   pos += 4;
   memcpy(&data[pos], &data2, sizeof(uint32_t));  // CAN ID 4 Bytes
   
-  //data[pos++] = canid_ >> 0;
-  //data[pos++] = canid_ >> 8;
-  //data[pos++] = canid_ >> 16;
-  //data[pos++] = canid_ >> 24;
-    // 4 Bytes Data1
-  //memcpy(&data[pos], &data1, sizeof(uint32_t));  // CAN ID 4 Bytes
-  //pos += 4;
-  //data[pos++] = data1 >> 24;
-  //data[pos++] = data1 >> 16;
-  //data[pos++] = data1 >> 8;
-  //data[pos++] = data1 >> 0;
-  // 4 Bytes Data2
-  //memcpy(&data[pos], &data2, sizeof(uint32_t));  // CAN ID 4 Bytes
-  //pos += 4;
-  //data[pos++] = data2 >> 24;
-  //data[pos++] = data2 >> 16;
-  //data[pos++] = data2 >> 8;
-  //data[pos++] = data2 >> 0;
-  
-  std::string res1;
-     char buf1[5];
-     for (size_t i = 0; i < pos; i++) {
-     sprintf(buf1, "%02X", data[i]);
-     res1 += buf1;
-     res1 += ":";
-     }
-    // ESP_LOGD(TAG, ">>> %s", res1.c_str());
-
   this->write_array(data, pos);
   this->flush();
   
