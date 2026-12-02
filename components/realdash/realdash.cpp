@@ -169,7 +169,7 @@ void Realdash::send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *p
   append_bytes(data, pos, canid_); 
   append_bytes(data, pos, payload, payload_len);  
   append_byte_crc(data, pos);
-  log_frame(TAG, data, pos);
+  //log_frame(TAG, data, pos);
 
   this->write_array(data, pos);
   this->flush();
@@ -185,7 +185,7 @@ void Realdash::send44(uint32_t canid_, uint32_t data1, uint32_t data2) {
   append_bytes(data, pos, data1);
   append_bytes(data, pos, data2);
     
-  log_frame(TAG, data, pos);
+  //log_frame(TAG, data, pos);
 
   this->write_array(data, pos);
   this->flush();
