@@ -28,6 +28,11 @@
       <value name="FLOAT11 from id11" offset="40" length="4" float="true"></value>
       <value name="FLOAT12 from id12" offset="44" length="4" float="true"></value>
       <value name="FLOAT13 from id13" offset="48" length="4" float="true"></value>
+      <value name="FLOAT14 from id14" offset="52" length="4" float="true"></value>
+      <value name="FLOAT15 from id15" offset="56" length="4" float="true"></value>
+      <value name="FLOAT16 from id16" offset="60" length="4" float="true"></value>
+      <value name="FLOAT17 from id17" offset="64" length="4" float="true"></value>
+
     </frame>
     
     <frame id="0x2">
