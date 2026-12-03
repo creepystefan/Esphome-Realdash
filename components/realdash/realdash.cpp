@@ -72,8 +72,26 @@ void Realdash::register_binary_sensor(uint32_t canid, esphome::binary_sensor::Bi
 
 
 void Realdash::loop() {
+   if (this->available() > 0) {
+    uint8_t data[MAX_FRAME_SIZE];
+    size_t len = 0;
 
+    // Bytes direkt in das statische Array lesen (bis MAX_FRAME_SIZE erreicht ist)
+    while (this->available() > 0 && len < MAX_FRAME_SIZE) {
+      if (this->read_byte(&data[len])) {
+        len++;
+      }
+    }
+    log_frame(TAG, data, len);
+    parse_can_config(TAG, data, len);
+  }
   
+
+  uint32_t = 0x00000010;
+  send_text();
+
+
+
   for (sensors_t s : this->sensors_) {
     
     switch (s.type) {
@@ -169,8 +187,7 @@ void Realdash::send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *p
   append_bytes(data, pos, canid_); 
   append_bytes(data, pos, payload, payload_len);  
   append_byte_crc(data, pos);
-  //log_frame(TAG, data, pos);
-
+     //log_frame(TAG, data, pos);
   this->write_array(data, pos);
   this->flush();
   
@@ -184,13 +201,10 @@ void Realdash::send44(uint32_t canid_, uint32_t data1, uint32_t data2) {
   append_bytes(data, pos, canid_);
   append_bytes(data, pos, data1);
   append_bytes(data, pos, data2);
-    
-  //log_frame(TAG, data, pos);
-
+    //og_frame(TAG, data, pos);
   this->write_array(data, pos);
   this->flush();
-  
-}
+ }
 
 
 void Realdash::send_text(uint32_t canid_) {
@@ -203,34 +217,8 @@ void Realdash::send_text(uint32_t canid_) {
   this->write_array(data, pos);
   this->write_str("Hello this is a test");
   this->flush();
-}
-
-void Realdash::can_speed(uint8_t can_speed){
-//1 byte  - CAN speed: 0x01 = 20000, 0x02 = 50000, 0x03 = 100000, 0x04 = 125000, 0x06 = 500000, 0x07 = 800000, 0x08 = 1000000
-  uint8_t data[MAX_FRAME_SIZE];
-  size_t pos = 0;
-  append_bytes(data, pos, can_speed_header);
-  append_bytes(data, pos, can_speed);
-  append_byte_crc(data, pos); 
-  this->write_array(data, pos);
-  this->flush();
-  }
-
-void Realdash::can_mode(uint8_t can_mode){
-  // 1 byte  - CAN mode: 0x11 = normal, 0x12 = loopback, 0x13 = silent, 0x14 = loopback silent
-  uint8_t data[MAX_FRAME_SIZE];
-  size_t pos = 0;
-  append_bytes(data, pos, can_mode_header);
-  append_bytes(data, pos, can_mode);
-  append_byte_crc(data, pos); 
-  this->write_array(data, pos);
-  this->flush();
-  }
-
-void send_data(const uint8_t *data, uint8_t len){
- //this->write_array(data, len);
- //this->flush();
  }
+
 
 void Realdash::dump_config(){
     ESP_LOGCONFIG(TAG, "Realdash Component");
