@@ -38,9 +38,7 @@ void send44(uint32_t canid_, uint32_t data1, uint32_t data2 );
 //void send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len);
 void send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len);
 void send_text(uint32_t canid_);
-void send_data(const uint8_t *data, uint8_t len);
-void can_speed(uint8_t can_speed);
-void can_mode(uint8_t can_mode);
+
 
 private:
 
@@ -90,17 +88,11 @@ class RealdashDevice {
   //void send66(uint32_t canid_, uint8_t size_identifier, const uint8_t *payload, size_t payload_len) {
   //  this->parent_->send66(canid_, size_identifier, payload, payload_len); }
 
-  void send44(uint32_t canid_, uint32_t data1 = 0, uint32_t data2 = 0) {
-    this->parent_->send44(canid_, data1, data2); }
-
-  void can_speed(uint8_t can_speed) {
-    this->parent_->can_speed(can_speed); }
-
-  void can_mode(uint8_t can_mode) {
-    this->parent_->can_mode(can_mode); }
+  //void send44(uint32_t canid_, uint32_t data1 = 0, uint32_t data2 = 0) {
+   // this->parent_->send44(canid_, data1, data2); }
 
   
-  
+   
 
  protected:
   friend Realdash;
