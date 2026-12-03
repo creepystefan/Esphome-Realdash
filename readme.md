@@ -48,8 +48,11 @@ realdash:
     - canid: 500        # same HEX 0x000001f4
       id1: sens1         # Sensor ID
       id2: sens2        # Sensor ID
+      .......
+      id:17: sens2
     - canid: 0xa1234567 # same DEC 2703443303
       id: sens2         # Sensor ID, if not use id2 = id2 frame = 00 00 00 00
+     
   numbers::
     - canid: 1          # same HEX 0x00000001
       id1: eingabe1      # Number ID
