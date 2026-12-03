@@ -17,6 +17,17 @@
     <frame id="0x1">
       <value name="FLOAT1 from id" offset="0" length="4" float="true"></value>
       <value name="FLOAT2 from id2" offset="4" length="4" float="true"></value>
+      <value name="FLOAT3 from id3" offset="8" length="4" float="true"></value>
+      <value name="FLOAT4 from id4" offset="12" length="4" float="true"></value>
+      <value name="FLOAT5 from id5" offset="16" length="4" float="true"></value>
+      <value name="FLOAT6 from id6" offset="20" length="4" float="true"></value>
+      <value name="FLOAT7 from id7" offset="24" length="4" float="true"></value>
+      <value name="FLOAT8 from id8" offset="28" length="4" float="true"></value>
+      <value name="FLOAT9 from id9" offset="32" length="4" float="true"></value>
+      <value name="FLOAT10 from id10" offset="36" length="4" float="true"></value>
+      <value name="FLOAT11 from id11" offset="40" length="4" float="true"></value>
+      <value name="FLOAT12 from id12" offset="44" length="4" float="true"></value>
+      <value name="FLOAT13 from id13" offset="48" length="4" float="true"></value>
     </frame>
     
     <frame id="0x2">
