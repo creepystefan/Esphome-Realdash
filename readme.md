@@ -49,7 +49,7 @@ realdash:
       id1: sens1         # Sensor ID
       id2: sens2        # Sensor ID
       .......
-      id:17: sens2
+      id:17: sens2     # MAX id in same Frame
     - canid: 0xa1234567 # same DEC 2703443303
       id: sens2         # Sensor ID, if not use id2 = id2 frame = 00 00 00 00
      
