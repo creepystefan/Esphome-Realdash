@@ -72,7 +72,7 @@ void Realdash::register_binary_sensor(uint32_t canid, esphome::binary_sensor::Bi
 
 
 void Realdash::loop() {
-   if (this->available() > 0) {
+ if (this->available() > 0) {
     uint8_t data[MAX_FRAME_SIZE];
     size_t len = 0;
 
@@ -84,13 +84,22 @@ void Realdash::loop() {
     }
     log_frame(TAG, data, len);
     parse_can_config(TAG, data, len);
+
+    // Eingehende Frame 44 Pakete parsen (4B Header + 4B CAN-ID + 8B Payload = 16 Bytes)
+    for (size_t i = 0; i + 16 <= len; i++) {
+      if (std::memcmp(&data[i], frame44header.data(), frame44header.size()) == 0) {
+        uint32_t incoming_canid;
+        std::memcpy(&incoming_canid, &data[i + 4], sizeof(uint32_t));
+        const uint8_t *payload = &data[i + 8];
+
+        for (auto *device : this->devices_) {
+          device->on_frame44(incoming_canid, payload);
+        }
+        i += 15; // Springt zum Ende dieses 16-Byte-Frames
+      }
+    }
   }
   
-
-  uint32_t = 0x00000010;
-  send_text();
-
-
 
   for (sensors_t s : this->sensors_) {
     
@@ -228,8 +237,7 @@ void Realdash::dump_config(){
     ESP_LOGCONFIG(TAG, "  - CAN-ID: 0x%08" PRIx32 "\n", s.canid);
     
      }
-
- }
+   }
 float Realdash::get_setup_priority() const { return esphome::setup_priority::AFTER_WIFI; }
 
 }  // namespace esphome::realdash
