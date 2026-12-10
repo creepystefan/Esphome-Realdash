@@ -7,7 +7,7 @@ namespace esphome::realdash {
 static const char *TAG = "realdash.sensor";
 
 void RealdashSensor::on_frame44(uint32_t canid, const uint8_t *payload) {
-  if (canid != this->canid_ || this->offset_ > 4) {
+  if (canid != this->canid_) {
     return;
   }
 
@@ -19,7 +19,7 @@ void RealdashSensor::on_frame44(uint32_t canid, const uint8_t *payload) {
 void RealdashSensor::dump_config() {
   LOG_SENSOR("", "Realdash Sensor", this);
   ESP_LOGCONFIG(TAG, "  CAN-ID: 0x%08" PRIx32, this->canid_);
-  ESP_LOGCONFIG(TAG, "  Offset: %u", this->offset_);
+  ESP_LOGCONFIG(TAG, "  Position: %s", this->offset_ == 0 ? "id1" : "id2");
 }
 
 }  // namespace esphome::realdash
