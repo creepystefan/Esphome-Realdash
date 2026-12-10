@@ -91,6 +91,7 @@ class RealdashDevice {
   //void send44(uint32_t canid_, uint32_t data1 = 0, uint32_t data2 = 0) {
    // this->parent_->send44(canid_, data1, data2); }
 
+  virtual void on_frame44(uint32_t canid, const uint8_t *payload) {}
   
    
 
