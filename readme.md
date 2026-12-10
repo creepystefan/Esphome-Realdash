@@ -4,7 +4,7 @@
 - was send with FRAME 66 Format
 - YAML Example is for WIFI Connection to REALDASH (TCP)
 - Cable Connection with uart: also possible
-- sensor for incomming data (only frame44), 2x float per frame
+- sensor for incomming data (only frame44), 2x float per frame  (realdash -> esphome)
 
 ![alt text](CANBUS.jpg "Image Hover Text")
 - XML File for Realdash
