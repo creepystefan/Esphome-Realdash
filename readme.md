@@ -118,13 +118,13 @@ sensor:
     realdash_id: my_realdash
     name: "Float Wert 1"
     canid: 0x1234    # canid for incomming datas
-    offset: 0        # float 4 first bytes in frame
+    position: id1        # float 4 first bytes in frame
 
   - platform: realdash
     realdash_id: my_realdash
     name: "Float Wert 2"
     canid: 0x1234    # canid for incomming datas
-    offset: 4        # float 4 second bytes in frame
+    position: id2        # float 4 second bytes in frame
 
 
 ```
