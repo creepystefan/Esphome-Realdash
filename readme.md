@@ -110,17 +110,20 @@ sensor:
     lambda: |-
        return id(eingabe2).state;
 
+#   for incomming Sensor, float value
+#   frame44 only
+
   - platform: realdash
     realdash_id: my_realdash
     name: "Float Wert 1"
-    canid: 0x1234
-    offset: 0
+    canid: 0x1234    # canid for incomming datas
+    offset: 0        # float 4 first bytes in frame
 
   - platform: realdash
     realdash_id: my_realdash
     name: "Float Wert 2"
-    canid: 0x1234
-    offset: 4
+    canid: 0x1234    # canid for incomming datas
+    offset: 4        # float 4 second bytes in frame
 
 
 ```
