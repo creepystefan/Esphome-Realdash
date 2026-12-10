@@ -110,6 +110,18 @@ sensor:
     lambda: |-
        return id(eingabe2).state;
 
+  - platform: realdash
+    realdash_id: my_realdash
+    name: "Float Wert 1"
+    canid: 0x1234
+    offset: 0
+
+  - platform: realdash
+    realdash_id: my_realdash
+    name: "Float Wert 2"
+    canid: 0x1234
+    offset: 4
+
 
 ```
 
